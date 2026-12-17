@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIFEFO - Sistem Informasi FEFO Apotek</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --safe-bg: #dcfce7;
+      --safe-text: #15803d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 28px;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .login-logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 1px;
+    }
+    .login-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 6px 0 24px;
+    }
+    .form-group { text-align: left; margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-full { width: 100%; }
+
+    /* APP LAYOUT */
+    .app-container { display: none; min-height: 100vh; }
+    .sidebar {
+      width: 240px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px 14px;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2dd4bf;
+      padding: 0 10px 20px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+    .logout-btn { margin-top: auto; color: #fca5a5; }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 24px;
+      width: calc(100% - 240px);
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 22px; font-weight: 700; }
+
+    /* CARDS & GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--text); }
+    .stat-card.warn .stat-value { color: #b45309; }
+    .stat-card.danger .stat-value { color: #b91c1c; }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-expired { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-safe { background: var(--safe-bg); color: var(--safe-text); }
+
+    /* TOOLBAR & ALERT */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .alert-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.active { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    /* RESPONSIVE MOBILE */
+    .mobile-bar { display: none; }
+    @media (max-width: 768px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px;
+      }
+      .brand { width: 100%; padding: 0 4px 8px; margin-bottom: 4px; font-size: 18px; }
+      .nav-btn { width: auto; padding: 7px 10px; font-size: 13px; margin: 0; }
+      .logout-btn { margin-top: 0; margin-left: auto; }
+      .main-content { margin-left: 0; width: 100%; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN 1: LOGIN -->
+  <div id="loginPage" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">SIFEFO</div>
+      <p class="login-sub">Stok terpantau, obat tidak terbuang.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" type="text" placeholder="Masukkan username" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Masukkan password" value="123456" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appContainer" class="app-container">
+    <aside class="sidebar">
+      <div class="brand">SIFEFO</div>
+      <button class="nav-btn active" onclick="showPage('dashboard', this)">Dashboard</button>
+      <button class="nav-btn" onclick="showPage('dataObat', this)">Data Obat</button>
+      <button class="nav-btn" onclick="showPage('mutasi', this)">Obat Masuk/Keluar</button>
+      <button class="nav-btn" onclick="showPage('pesanan', this)">Pesanan</button>
+      <button class="nav-btn" onclick="showPage('laporan', this)">Laporan</button>
+      <button class="nav-btn logout-btn" onclick="logout()">Keluar</button>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- HALAMAN 2: DASHBOARD -->
+      <section id="dashboard" class="page active">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total item</div>
+            <div class="stat-value">350</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-label">Hampir/sudah kedaluwarsa</div>
+            <div class="stat-value">12</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Stok menipis</div>
+            <div class="stat-value">8</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Perlu diperhatikan (data contoh)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama obat</th>
+                  <th>Batch</th>
+                  <th>ED</th>
+                  <th>Stok</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 3: DATA OBAT -->
+      <section id="dataObat" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Data Obat (urut FEFO)</h1>
+          <button class="btn btn-primary" onclick="openModal()">+ Tambah obat</button>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchObat" class="search-input" placeholder="Cari nama obat atau batch" oninput="renderObat()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama obat</th>
+                  <th>Batch</th>
+                  <th>ED</th>
+                  <th>Stok</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="obatTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 4: OBAT MASUK/KELUAR -->
+      <section id="mutasi" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Obat Masuk/Keluar</h1>
+        </div>
+
+        <div class="alert-box">
+          <strong>Saran FEFO:</strong> keluarkan <b>Parasetamol batch PCT-07</b> (ED 15/03/2027) lebih dulu.
+        </div>
+
+        <div class="card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mNama">Nama obat</label>
+              <input id="mNama" type="text" placeholder="Contoh: Parasetamol 500 mg" />
+            </div>
+            <div class="form-group">
+              <label for="mJumlah">Jumlah</label>
+              <input id="mJumlah" type="number" min="1" placeholder="Contoh: 50" />
+            </div>
+            <div class="form-group">
+              <label for="mBatch">Nomor batch</label>
+              <input id="mBatch" type="text" placeholder="Contoh: PCT-07" />
+            </div>
+            <div class="form-group">
+              <label for="mEd">Tanggal kedaluwarsa</label>
+              <input id="mEd" type="date" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="catatMutasi('masuk')">Simpan obat masuk</button>
+            <button class="btn btn-secondary" onclick="catatMutasi('keluar')">Catat obat keluar</button>
+          </div>
+          <p id="mutasiMsg" style="margin-top:12px; font-size:13px; color:#0f766e; font-weight:600;"></p>
+        </div>
+      </section>
+
+      <!-- HALAMAN 5: PESANAN -->
+      <section id="pesanan" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Draf Pesanan ke PBF</h1>
+          <button class="btn btn-primary" onclick="window.print()">Tinjau dan buat surat pesanan</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama obat</th>
+                  <th>Sisa stok</th>
+                  <th>Stok minimum</th>
+                  <th>Jumlah pesan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Amlodipin 5 mg</td>
+                  <td>15</td>
+                  <td>50</td>
+                  <td><strong>100</strong></td>
+                </tr>
+                <tr>
+                  <td>Metformin 500 mg</td>
+                  <td>30</td>
+                  <td>100</td>
+                  <td><strong>200</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 6: LAPORAN -->
+      <section id="laporan" class="page">
+        <div class="page-header">
+          <h1 class="page-title">Laporan Bulanan: Desember 2026</h1>
+          <button class="btn btn-primary" onclick="unduhLaporanCSV()">Unduh laporan</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Obat masuk</div>
+            <div class="stat-value">1.200</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Obat keluar</div>
+            <div class="stat-value">950</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Batch kedaluwarsa</div>
+            <div class="stat-value">3</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama obat</th>
+                  <th>Masuk</th>
+                  <th>Keluar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Parasetamol 500 mg</td><td>300</td><td>250</td></tr>
+                <tr><td>Amoksisilin 500 mg</td><td>200</td><td>160</td></tr>
+                <tr><td>Cetirizine 10 mg</td><td>150</td><td>90</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH OBAT -->
+  <div id="modalObat" class="modal-bg">
+    <div class="modal-box">
+      <h3 class="card-title">Tambah Obat Baru</h3>
+      <form onsubmit="tambahObat(event)">
+        <div class="form-group">
+          <label>Nama obat</label>
+          <input id="newNama" type="text" required placeholder="Contoh: Ibuprofen 400 mg" />
+        </div>
+        <div class="form-group">
+          <label>Batch</label>
+          <input id="newBatch" type="text" required placeholder="Contoh: IBU-01" />
+        </div>
+        <div class="form-group">
+          <label>Tanggal ED</label>
+          <input id="newEd" type="date" required />
+        </div>
+        <div class="form-group">
+          <label>Stok</label>
+          <input id="newStok" type="number" min="1" required placeholder="100" />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Simpan</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let dataObat = [
+      { nama: "Amoksisilin 500 mg", batch: "AMX-01", ed: "2026-11-30", stok: 40, status: "Kedaluwarsa" },
+      { nama: "Parasetamol 500 mg", batch: "PCT-07", ed: "2027-03-15", stok: 200, status: "ED < 6 bulan" },
+      { nama: "Amlodipin 5 mg", batch: "AML-03", ed: "2027-05-20", stok: 15, status: "ED < 6 bulan" },
+      { nama: "Cetirizine 10 mg", batch: "CTZ-02", ed: "2028-08-10", stok: 120, status: "Aman" }
+    ];
+
+    function formatTanggal(iso) {
+      if (!iso) return "-";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function getBadgeClass(status) {
+      if (status === "Kedaluwarsa") return "badge-expired";
+      if (status.includes("6 bulan")) return "badge-warn";
+      return "badge-safe";
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+      renderDashboard();
+      renderObat();
+    }
+
+    function logout() {
+      document.getElementById("appContainer").style.display = "none";
+      document.getElementById("loginPage").style.display = "flex";
+    }
+
+    function showPage(id, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function renderDashboard() {
+      const tbody = document.getElementById("dashboardTable");
+      const perluPerhatian = dataObat.filter(o => o.status !== "Aman");
+      tbody.innerHTML = perluPerhatian.map(o => `
+        <tr>
+          <td>${o.nama}</td>
+          <td>${o.batch}</td>
+          <td>${formatTanggal(o.ed)}</td>
+          <td>${o.stok}</td>
+          <td><span class="badge ${getBadgeClass(o.status)}">${o.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderObat() {
+      const q = document.getElementById("searchObat").value.toLowerCase();
+      const sorted = [...dataObat]
+        .sort((a, b) => new Date(a.ed) - new Date(b.ed))
+        .filter(o => o.nama.toLowerCase().includes(q) || o.batch.toLowerCase().includes(q));
+
+      document.getElementById("obatTable").innerHTML = sorted.map(o => `
+        <tr>
+          <td>${o.nama}</td>
+          <td>${o.batch}</td>
+          <td>${formatTanggal(o.ed)}</td>
+          <td>${o.stok}</td>
+          <td><span class="badge ${getBadgeClass(o.status)}">${o.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function openModal() { document.getElementById("modalObat").classList.add("active"); }
+    function closeModal() { document.getElementById("modalObat").classList.remove("active"); }
+
+    function tambahObat(e) {
+      e.preventDefault();
+      const nama = document.getElementById("newNama").value.trim();
+      const batch = document.getElementById("newBatch").value.trim();
+      const ed = document.getElementById("newEd").value;
+      const stok = parseInt(document.getElementById("newStok").value, 10);
+
+      const now = new Date("2026-12-17");
+      const edDate = new Date(ed);
+      const diffBulan = (edDate - now) / (1000 * 60 * 60 * 24 * 30);
+      const status = diffBulan < 0 ? "Kedaluwarsa" : (diffBulan <= 6 ? "ED < 6 bulan" : "Aman");
+
+      dataObat.push({ nama, batch, ed, stok, status });
+      renderDashboard();
+      renderObat();
+      e.target.reset();
+      closeModal();
+    }
+
+    function catatMutasi(tipe) {
+      const nama = document.getElementById("mNama").value.trim();
+      const jumlah = parseInt(document.getElementById("mJumlah").value, 10);
+      const batch = document.getElementById("mBatch").value.trim();
+      const ed = document.getElementById("mEd").value;
+      const msg = document.getElementById("mutasiMsg");
+
+      if (!nama || !jumlah || !batch) {
+        msg.textContent = "Lengkapi Nama obat, Jumlah, dan Nomor batch.";
+        msg.style.color = "#b91c1c";
+        return;
+      }
+
+      const item = dataObat.find(o => o.batch.toLowerCase() === batch.toLowerCase());
+      if (tipe === "masuk") {
+        if (item) {
+          item.stok += jumlah;
+        } else {
+          dataObat.push({ nama, batch, ed: ed || "2028-12-31", stok: jumlah, status: "Aman" });
+        }
+        msg.textContent = `Berhasil simpan obat masuk: ${nama} (${batch}) +${jumlah}.`;
+        msg.style.color = "#0f766e";
+      } else {
+        if (!item) {
+          msg.textContent = `Batch ${batch} tidak ditemukan di Data Obat.`;
+          msg.style.color = "#b91c1c";
+          return;
+        }
+        item.stok = Math.max(0, item.stok - jumlah);
+        msg.textContent = `Berhasil catat obat keluar: ${item.nama} (${item.batch}) -${jumlah}.`;
+        msg.style.color = "#0f766e";
+      }
+      renderDashboard();
+      renderObat();
+    }
+
+    function unduhLaporanCSV() {
+      const csv = [
+        "Nama obat,Masuk,Keluar",
+        "Parasetamol 500 mg,300,250",
+        "Amoksisilin 500 mg,200,160",
+        "Cetirizine 10 mg,150,90"
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Laporan_SIFEFO_Desember_2026.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
